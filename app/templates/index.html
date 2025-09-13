@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+{% block title %}Appels d'Offres{% endblock %}
+
+{% block content %}
+<h1>Tableau des Appels d'Offres</h1>
+<style>
+.MyClass{
+  word-break:keep-all;
+}
+.MyClass2{
+    width: 200px;
+    word-break: break-word; 
+}
+</style>
+<div class="table-responsive" style="width:fit-content;">
+  <table class="table table-hover align-middle" style="table-layout: auto; width: 100%;">
+    <thead>
+    <tr>
+      <th>ID</th>
+      <th>Identification Acheteur</th>
+      <th>Objet Consultation</th>
+      <th>Type de Marché</th>
+      <th>Liste des Lots d'intérêt</th>
+      <th>Visite de Site</th>
+      <th>Date Limite Candidature</th>
+      <th>Statut</th>
+      <th>Date de traitement</th>
+      <th>Action</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for a in appels %}
+    <tr>
+      <td><div class="MyClass">{{ a.id }}</div></td>
+      <td><div class="MyClass2">{{ a.identification_acheteur }}</div></td>
+      <td><div class="MyClass2">{{ a.objet_consultation }}</div></td>
+      <td><div class="MyClass">{{ a.type_marche }}</div></td>
+      <td>
+        <!-- Ex: On affiche la liste sous forme d'une seule chaîne, ou sur plusieurs lignes -->
+        {% if a.Liste_lots_interet %}
+          {{ a.Liste_lots_interet | safe }}
+        {% else %}
+          -
+        {% endif %}
+      </td>
+      <td>
+        <div class="MyClass" style="width: 320px;">
+        {{ a.visite_de_site_caractere }}<br/>
+        Personne à contacter:
+        {% for word in a.visite_de_site_personne_a_contacter.split(',') %}
+        {% if (word.strip().lower().startswith("email") or word.strip().lower().startswith("e-mail") or word.strip().lower().startswith("tél") or word.strip().lower().startswith("tel")) %}
+        <br/>{{word.strip()}} 
+        {% else %}
+        {%if (loop.index0>0):%},{%endif%}{{word.strip()}}
+        {% endif%}
+        {% endfor %}
+        <br/>
+        Date/Heure: {{ a.Date_heure }}<br/>
+        Lieu RDV: {{ a.Lieu_rdv }}
+        </div>
+      </td>
+      <td><div class="MyClass">{{ a.Date_limite_candidature }}</div></td>
+      <td>
+        <div class="MyClass">
+          {% if a.statut_appel_offre == 'EN_ATTENTE_VALIDATION' %}
+            <span class="badge bg-warning text-dark">En attente de validation</span>
+          {% elif a.statut_appel_offre == 'TERMINE' %}
+            <span class="badge bg-success">Terminé</span>
+          {% elif a.statut_appel_offre == 'ARRETE' %}
+            <!-- Label "Arrêté" en rouge -->
+            <span class="badge bg-danger">Arrêté</span>
+          {% else %}
+            <span class="badge bg-secondary">{{ a.statut_appel_offre }}</span>
+          {% endif %}
+        </div>
+      </td>
+      <td><div class="MyClass">{{ a.date_traitement.strftime('%Y-%m-%d %H:%M') }}</div></td>
+      <td>
+        <div class="MyClass">
+          {% if a.statut_appel_offre == 'EN_ATTENTE_VALIDATION' %}
+            <a href="{{ url_for('main.validate_lots', appel_id=a.id) }}" class="btn btn-sm btn-warning">
+              Valider les lots
+            </a>
+          
+          {% elif a.statut_appel_offre == 'TERMINE' %}
+            <!-- Bouton Archiver -->
+            <form action="{{ url_for('main.archiver_appel', appel_id=a.id) }}" method="POST" style="display:inline;">
+              <button type="submit" class="btn btn-sm btn-secondary">Archiver</button>
+            </form>
+          
+          {% elif a.statut_appel_offre == 'EN_COURS' %}
+            <!-- Bouton Arrêter -->
+            <form action="{{ url_for('main.arreter_appel', appel_id=a.id) }}" method="POST" style="display:inline;">
+              <button type="submit" class="btn btn-sm btn-danger">Arrêter</button>
+            </form>
+          
+          {% else %}
+            <span class="text-muted">-</span>
+          {% endif %}
+        </div>
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+  </table>
+</div>
+{% endblock %}

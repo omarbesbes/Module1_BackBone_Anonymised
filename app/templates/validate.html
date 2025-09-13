@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Validation - {{ appel.objet_consultation }}{% endblock %}
+
+{% block content %}
+<h2>Valider les lots - {{ appel.objet_consultation }}</h2>
+
+<form method="POST">
+  <div class="mb-3">
+    <label class="form-label">Sélectionnez vos lots d'intérêt :</label>
+    <br/>
+    {% for lot in tous_les_lots %}
+      <div class="form-check">
+        <input class="form-check-input"
+               type="checkbox"
+               name="lots"
+               value="{{ lot }}"
+               id="lot_{{ loop.index }}"
+               {% if lot in lots_interet %} checked {% endif %}>
+        <label class="form-check-label" for="lot_{{ loop.index }}">
+          {{ lot }}
+        </label>
+      </div>
+    {% endfor %}
+  </div>
+  
+  <button class="btn btn-primary" type="submit">Valider</button>
+</form>
+{% endblock %}

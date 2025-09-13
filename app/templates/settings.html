@@ -1,0 +1,141 @@
+{% extends "base.html" %}
+{% block title %}Réglages des Documents{% endblock %}
+
+{% block content %}
+<div style="margin-left: 5%;">
+<h2>Réglages</h2>
+<br>
+
+<h4>Chiffres d'affaires des 3 derniers exercices</h4>
+
+<p>Modifiez ci-dessous les périodes et montants de chiffre d'affaires.</p>
+
+<form method="POST" enctype="multipart/form-data">
+  <!-- 
+      On imagine que data_ca = [
+         (periode1, ca1),
+         (periode2, ca2),
+         (periode3, ca3)
+      ]
+  -->
+  <table class="table table-bordered">
+    <thead>
+      <tr>
+        <th></th>
+        <th>Exercice 1</th>
+        <th>Exercice 2</th>
+        <th>Exercice 3</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Période</td>
+        <td>
+          <input name="periode_1" class="form-control"
+                 value="{{ data_ca[0][0] if data_ca|length >=1 else '' }}" />
+        </td>
+        <td>
+          <input name="periode_2" class="form-control"
+                 value="{{ data_ca[1][0] if data_ca|length >=2 else '' }}" />
+        </td>
+        <td>
+          <input name="periode_3" class="form-control"
+                 value="{{ data_ca[2][0] if data_ca|length >=3 else '' }}" />
+        </td>
+      </tr>
+      <tr>
+        <td>Chiffre d'affaires</td>
+        <td>
+          <input name="ca_1" class="form-control"
+                 value="{{ data_ca[0][1] if data_ca|length >=1 else '' }}" />
+        </td>
+        <td>
+          <input name="ca_2" class="form-control"
+                 value="{{ data_ca[1][1] if data_ca|length >=2 else '' }}" />
+        </td>
+        <td>
+          <input name="ca_3" class="form-control"
+                 value="{{ data_ca[2][1] if data_ca|length >=3 else '' }}" />
+        </td>
+      </tr>
+    </tbody>
+  </table>
+  
+  <!-- Bouton pour envoyer -->
+  <button class="btn btn-success" type="submit" name="action" value="updateCA">
+    Mettre à jour
+  </button>
+</form>
+<br>
+<br>
+<h4>Uploader ci-dessous la dernière version de chaque document.</h4>
+
+<form method="POST" enctype="multipart/form-data">
+  <table class="table table-bordered">
+    <thead>
+      <tr>
+        <th>Label</th>
+        <th>Nom du dernier fichier uploadé</th>
+        <th>Uploader un nouveau fichier</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for doc in docs %}
+      <tr>
+        <td>{{ doc.label }}</td>
+        <td>
+          {% if doc.filename %}
+            <span class="text-success">{{ doc.filename }}</span>
+          {% else %}
+            <span class="text-muted">Aucun document n’a été uploadé</span>
+          {% endif %}
+        </td>
+        <td>
+          <!-- On nomme le champ file d’après l’id en base ou autre -->
+          <input type="file" name="file_{{ doc.id }}" class="form-control" />
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <button class="btn btn-primary" type="submit" name="action" value="updateDOCS">Enregistrer</button>
+</form>
+<br>
+<br>
+<h4>Paramètres des dossiers Google Drive</h4>
+<p>Veuillez saisir le lien vers les dossiers Drive (Brut et Traité).</p>
+
+<form method="POST">
+  <!-- Champs caché 'action' pour gérer le switch dans la route -->
+  <input type="hidden" name="action" value="updateDRIVE" />
+
+  <div class="mb-3">
+    <label for="watch_folder_link" class="form-label">Lien du dossier des AOs bruts</label>
+    <input type="text" class="form-control" id="watch_folder_link" name="watch_folder_link"
+           value="{{ drive_config.watch_folder_id_link or '' }}">
+    <div class="form-text">
+      Exemple: https://drive.google.com/drive/folders/XXXXXXXXXX
+    </div>
+  </div>
+
+  <div class="mb-3">
+    <label for="output_folder_link" class="form-label">Lien du dossier de sortie</label>
+    <input type="text" class="form-control" id="output_folder_link" name="output_folder_link"
+           value="{{ drive_config.output_folder_id_link or '' }}">
+  </div>
+
+  <div class="mb-3">
+    <label for="notif_email" class="form-label">Adresse e-mail recevant la notification</label>
+    <input type="text" class="form-control" id="notif_email" name="notif_email"
+           value="{{ drive_config.notif_email or '' }}">
+  </div>
+
+
+  <button type="submit" class="btn btn-primary">Enregistrer</button>
+</form>
+
+</div>
+
+
+{% endblock %}
